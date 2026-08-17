@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>West Security Company — Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.admin-header { justify-content: space-between; }
+.admin-tabs { display: flex; gap: 0; background: #111; border-bottom: 1px solid #222; overflow-x: auto; }
+.admin-tab { padding: 0.85rem 1.5rem; font-size: 0.85rem; font-weight: 500; color: #888; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Roboto', sans-serif; }
+.admin-tab:hover { color: #ccc; }
+.admin-tab--active { color: #fff; border-bottom-color: #8B0000; }
+.admin-section { display: none; }
+.admin-section--visible { display: block; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-table th { text-align: left; padding: 0.6rem 0.5rem; color: #888; font-weight: 500; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid #333; }
+.admin-table td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #222; color: #ddd; vertical-align: top; }
+.admin-table tr:hover td { background: rgba(139,0,0,0.05); }
+.admin-table .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.btn-icon { background: none; border: 1px solid #444; color: #ccc; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
+.btn-icon:hover { border-color: #8B0000; color: #fff; }
+.btn-icon--red { border-color: #8B0000; color: #ef5350; }
+.btn-icon--red:hover { background: #8B0000; color: #fff; }
+.btn-icon--green { border-color: #2e7d32; color: #2e7d32; }
+.btn-icon--green:hover { background: #2e7d32; color: #fff; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay--visible { display: flex; }
+.modal { background: #1a1a1a; border-radius: 12px; padding: 2rem; max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; color: #fff; }
+.modal .form-group { margin-bottom: 1rem; }
+.modal .btn { margin-top: 0.5rem; }
+.modal-close { float: right; background: none; border: none; color: #888; font-size: 1.2rem; cursor: pointer; padding: 0.25rem; line-height: 1; }
+.modal-close:hover { color: #fff; }
+.estado-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+.estado-badge--ok { background: rgba(46,125,50,0.2); color: #4caf50; }
+.estado-badge--warn { background: rgba(255,152,0,0.2); color: #ff9800; }
+.estado-badge--err { background: rgba(204,0,0,0.2); color: #ef5350; }
+.block-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #888; cursor: pointer; }
+.block-toggle input[type="checkbox"] { accent-color: #8B0000; }
+.toggle-switch { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none; }
+.toggle-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: relative; width: 38px; height: 22px; background: #333; border-radius: 11px; transition: background 0.25s; flex-shrink: 0; }
+.toggle-slider::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #666; border-radius: 50%; transition: transform 0.25s, background 0.25s; }
+.toggle-switch input:checked + .toggle-slider { background: #8B0000; }
+.toggle-switch input:checked + .toggle-slider::after { transform: translateX(16px); background: #fff; }
+.toggle-label { font-size: 0.85rem; color: #ccc; white-space: nowrap; }
+.detail-map { width: 100%; height: 220px; border-radius: 8px; overflow: hidden; border: 1px solid #333; margin-top: 0.5rem; }
+.detail-map .leaflet-container { border-radius: 8px; }
+.detail-photo { max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 0.5rem; object-fit: contain; background: #000; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #555; font-weight: 300; font-size: 0.9rem; }
+.date-separator { padding: 1rem 0.5rem 0.5rem; color: #666; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid #222; margin-bottom: 0; }
+.horario-item { background: #111; border-radius: 6px; padding: 0.75rem; margin-bottom: 0.5rem; }
+.horario-item:last-child { margin-bottom: 0; }
+.dia-select { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.dia-select input[type="checkbox"] { display: none; }
+.dia-select label { display: inline-flex; align-items: center; justify-content: center; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #888; font-size: 0.75rem; cursor: pointer; transition: all 0.15s; user-select: none; }
+.dia-select label:hover { border-color: #666; color: #ccc; }
+.dia-select label:has(input:checked) { background: rgba(139,0,0,0.25); border-color: #8B0000; color: #fff; }
+.guardia-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; min-height: 1.5rem; }
+.guardia-tag { display: inline-flex; align-items: center; gap: 0.3rem; background: #222; border: 1px solid #444; border-radius: 4px; padding: 0.2rem 0.5rem; font-size: 0.78rem; color: #ccc; }
+.guardia-tag .tag-remove { background: none; border: none; color: #8B0000; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; }
+.guardia-add-row { position: relative; }
+.guardia-search-results { display: none; position: absolute; z-index: 2000; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; max-height: 180px; overflow-y: auto; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+.input { font-family: 'Roboto',sans-serif; font-weight: 400; font-size: 0.9rem; color: #fff; background: #0d0d0d; border: 1px solid #333; border-radius: 6px; padding: 0.6rem 0.8rem; outline: none; transition: border-color 0.2s; width: 100%; box-sizing: border-box; }
+.input:focus { border-color: #8B0000; }
+select.input { appearance: auto; }
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-wrap input { padding-left: 2.2rem !important; }
+.search-wrap .search-icon { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #555; font-size: 0.9rem; pointer-events: none; }
+.active-card { background: rgba(46,125,50,0.1); border: 1px solid #2e7d32; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.active-card .guardia-nombre { color: #4caf50; font-weight: 700; font-size: 0.95rem; }
+.active-card .servicio-nombre { color: #fff; font-weight: 500; }
+.active-card .timestamp { color: #888; font-size: 0.75rem; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.detail-grid .field { background: #111; border-radius: 6px; padding: 0.6rem 0.8rem; }
+.detail-grid .field.full { grid-column: 1 / -1; }
+.detail-grid .field label { font-size: 0.65rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.15rem; }
+.detail-grid .field .value { color: #fff; font-size: 0.9rem; }
+.table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.map-search-wrap { position: relative; }
+.map-suggestions { display: none; position: absolute; z-index: 2000; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; max-height: 220px; overflow-y: auto; width: 100%; top: 100%; left: 0; margin-top: 2px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+.map-suggestion-item { padding: 0.6rem 0.8rem; cursor: pointer; font-size: 0.8rem; color: #ccc; border-bottom: 1px solid #222; }
+.map-suggestion-item:last-child { border-bottom: none; }
+.map-suggestion-item:hover { background: #2a2a2a; color: #fff; }
+.map-suggestion-item--empty { color: #666; cursor: default; }
+@media (max-width: 768px) { .admin-tab { padding: 0.7rem 1rem; font-size: 0.78rem; } .admin-table { font-size: 0.78rem; } .modal { padding: 1.25rem; } }
+</style>
+</head>
+<body>
+
+<header class="header admin-header">
+  <div class="header-logo">
+    <img src="/logo.png" alt="West Security Company" class="header-logo-img"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="header-logo-fallback">WS</div>
+  </div>
+  <div class="header-text">
+    <span class="header-title">Panel Administrativo</span>
+    <span class="header-subtitle">West Security Company</span>
+  </div>
+  <button class="btn btn--sm btn--logout" id="btnLogout">Salir</button>
+</header>
+
+<div class="admin-tabs">
+  <button class="admin-tab admin-tab--active" data-tab="usuarios">Usuarios</button>
+  <button class="admin-tab" data-tab="registros">Registros</button>
+  <button class="admin-tab" data-tab="servicios">Servicios</button>
+</div>
+
+<main class="main">
+
+  <!-- USUARIOS -->
+  <div class="admin-section admin-section--visible" id="section-usuarios">
+    <div class="card" style="gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="card-label">Gesti&oacute;n de Usuarios</span>
+        <button class="btn btn--sm" id="btnAddUser">+ Crear Usuario</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchUsuarios" class="input" placeholder="Buscar por nombre, DNI o usuario…">
+      </div>
+      <div id="usuariosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- REGISTROS -->
+  <div class="admin-section" id="section-registros">
+    <div class="card" style="gap:0;">
+      <span class="card-label" style="margin-bottom:1rem;">Servicios Activos</span>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchActivos" class="input" placeholder="Buscar por nombre o servicio…">
+      </div>
+      <div id="activosTable"><div class="empty-state">Cargando…</div></div>
+
+      <hr style="border:none;border-top:1px solid #333;margin:1.5rem 0;">
+
+      <span class="card-label" style="margin-bottom:1rem;">Historial de Servicios</span>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchRegistros" class="input" placeholder="Buscar por nombre, servicio o tipo…">
+      </div>
+      <div id="registrosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- SERVICIOS -->
+  <div class="admin-section" id="section-servicios">
+    <div class="card" style="gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="card-label">Gesti&oacute;n de Servicios</span>
+        <button class="btn btn--sm" id="btnAddServicio">+ Agregar</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchServicios" class="input" placeholder="Buscar por nombre o guardia…">
+      </div>
+      <div id="serviciosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  West Security Company &copy; 2026 — Todos los derechos reservados
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

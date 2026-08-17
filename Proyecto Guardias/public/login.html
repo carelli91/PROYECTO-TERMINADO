@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>West Security Company — Iniciar Sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <img src="/logo.png" alt="West Security Company" class="auth-logo-img"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="auth-logo-fallback">WS</div>
+    </div>
+
+    <h1 class="auth-title">West Security Company</h1>
+    <p class="auth-subtitle">Control de Ingreso y Egreso de Guardias</p>
+
+    <form id="loginForm" class="auth-form">
+      <div class="form-group">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" placeholder="Ingresá tu usuario" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" placeholder="Ingresá tu contraseña" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn--full" id="btnLogin">Ingresar</button>
+    </form>
+
+  </div>
+</div>
+
+<script src="/js/login.js"></script>
+</body>
+</html>

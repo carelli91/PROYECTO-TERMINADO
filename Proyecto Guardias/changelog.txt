@@ -1,0 +1,48 @@
+=== CHANGELOG ===
+
+14/06/2026
+- Se agregó un switch para cambiar entre tema claro y oscuro en la página del guardia.
+- Ahora el tipo de registro (Ingreso/Egreso) se detecta automáticamente según si el guardia tiene un servicio activo, ya no hay que elegirlo manualmente.
+- Se eliminó el selector de "Tipo" (Ingreso/Egreso) de la página del guardia.
+- El cuadro de información ahora se ve estilizado igual que la tarjeta de servicio activo (verde para egreso, antes era azul para ingreso).
+- Se eliminó la tarjeta inferior que mostraba el servicio activo duplicado.
+- Al ser un egreso se oculta todo el bloque "Registro" (selector de servicio y horario).
+- El botón principal ahora dice "Registrar Ingreso" o "Registrar Egreso" según corresponda.
+- Al obtener la ubicación, el mapa ahora centra la vista sobre la posición del pin.
+- Se corrigió que al registrar un egreso no pida seleccionar servicio (lo detecta solo).
+- Los horarios ahora aparecen una sola vez aunque tengan varios guardias asignados, y muestran cuántos cupos quedan libres.
+- Si un horario está completo (todos los cupos ocupados) se deshabilita y aparece en rojo.
+- En la confirmación de egreso ahora se ve la diferencia de tiempo respecto a la hora de salida del turno.
+- Se simplificó la etiqueta "Diferencia respecto a salida" a solo "Diferencia".
+
+Panel Admin:
+- Se agregó un botón "Eliminar registros" que permite seleccionar varios registros con checkboxes y borrarlos en lote.
+- Cada servicio activo ahora tiene un botón "Finalizar" para terminarlo manualmente.
+- Al finalizar un servicio manualmente, muestra la diferencia de tiempo con la hora de salida programada en la confirmación.
+- Las confirmaciones de borrar y finalizar ahora usan el modal interno de la app, no la ventana del navegador.
+- Se cambió el color del botón "Finalizar" a un rojo más visible.
+- Se sacaron las filas "Diferencia ingreso" y "Diferencia egreso" del detalle del registro (solo quedan los estados).
+- Al registrar un ingreso, si falta más de 90 minutos para el inicio del turno, se rechaza el registro.
+
+14/06/2026 10:18
+- Al editar un usuario ya no se puede modificar el nombre de usuario ni la contraseña. Solo se pueden editar nombre, DNI y rol.
+- En la tabla general de usuarios se eliminó la columna "Usuario" (ahora solo visible al editar).
+- En la tabla general de usuarios se agregó una columna "Servicios" que muestra con etiquetas verdes los servicios asignados a cada guardia.
+- En el modal de editar usuario ahora se muestra la contraseña generada en naranja (solo lectura, sin poder editarla).
+- Se agregó un botón "📤 Compartir" en cada guardia que copia al portapapeles o abre el diálogo de compartir del navegador con un mensaje con usuario, contraseña, nombre y DNI del guardia.
+- El usuario Administrador (westcompany) ya no se puede editar ni aparece su botón de editar en la tabla.
+- Se eliminó el botón "Guardar" del modal de editar usuario. Los cambios se guardan automáticamente al salir del campo (onchange).
+- Se agregaron columnas ingreso_diff y egreso_diff a la tabla registros para persistir el estado aunque se eliminen o modifiquen los horarios. Al hacer ingreso/egreso se calcula y almacena la diferencia en minutos, y si el horario de referencia ya no existe se usa el valor almacenado.
+- Se agregó tabla notificaciones y endpoints API. Al asignar/desasignar un guardia a un servicio, se crea una notificación. El guardia las ve al cargar la página en un modal.
+- Se agregó Service Worker (sw.js) para cachear la app y permitir registro offline. Cuando no hay conexión, los registros se guardan en localStorage y se sincronizan automáticamente al volver. Además se muestra un badge naranja/rojo con el estado de conexión y pendientes.
+- Se eliminó el endpoint DELETE /api/admin/registros (borraba todos los registros sin confirmación).
+- Se agregó debounce (250ms) en los campos de búsqueda del panel admin para evitar re-renderizados excesivos.
+- Se agregó autenticación a GET /api/locales y GET /api/guardias (antes eran públicos).
+- Se agregó sección "Calendario de Servicios" en el panel admin. Muestra por servicio y mes: calendario interactivo con fichas de registro de cada guardia por día, tabla de Horas a Cobrar (semanales + total) y tabla de Horas a Pagar (por guardia por semana + total). Los valores "Valor hs sueldo" y "Valor hs servicio" son editables por mes/servicio y persisten en la DB.
+
+15/06/2026
+- Corregido: autocompletado del filtro de guardias en Registros ahora aplica el filtro al hacer clic en una sugerencia.
+- Agregado: botón "📅 Ver calendario" en cada tarjeta de Servicios que navega directo al calendario de ese servicio.
+- Mejorado: diseño de las tablas de Horas Semanales en la solapa Calendario — tarjetas con borde redondeado, proporciones limpias, tipografía mejorada, colores refinados.
+- Mejorado: diseño del modal de Crear Usuario — header con descripción, campos agrupados, preview de credenciales en tarjetas lado a lado, footer con botón principal.
+- Corregido: los nombres mostrados en el calendario y tablas de Horas Semanales ahora reflejan los cambios de nombre/edit de usuarios. Las queries de registros ahora usan el nombre actual desde la tabla usuarios (JOIN) en lugar del nombre guardado al momento del registro.

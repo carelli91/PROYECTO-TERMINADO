@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})}); caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}); }</script>
+<title>West Security Company — Panel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/css/style.css?v=3">
+<style>
+.admin-header { justify-content: space-between; }
+.admin-tabs { display: flex; gap: 0; background: #111; border-bottom: 1px solid #222; overflow-x: auto; }
+.admin-tab { padding: 0.85rem 1.5rem; font-size: 0.85rem; font-weight: 500; color: #888; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Roboto', sans-serif; }
+.admin-tab:hover { color: #ccc; }
+.admin-tab--active { color: #fff; border-bottom-color: #8B0000; }
+.admin-section { display: none; }
+.admin-section--visible { display: block; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-table th { text-align: left; padding: 0.6rem 0.5rem; color: #888; font-weight: 500; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid #333; }
+.admin-table td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #222; color: #ddd; vertical-align: top; }
+.admin-table tr:hover td { background: rgba(139,0,0,0.05); }
+.admin-table .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.btn-icon { background: none; border: 1px solid #444; color: #ccc; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; line-height:1; }
+.btn-icon:hover { border-color: #8B0000; color: #fff; }
+.btn-icon--red { border-color: #8B0000; color: #8B0000; }
+.btn-icon--red:hover { background: #8B0000; color: #fff; }
+.btn-icon--green { border-color: #2e7d32; color: #2e7d32; }
+.btn-icon--green:hover { background: #2e7d32; color: #fff; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay--visible { display: flex; }
+.modal { background: #1a1a1a; border-radius: 12px; padding: 2rem; max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; color: #fff; }
+.modal .form-group { margin-bottom: 1rem; }
+.modal .btn { margin-top: 0.5rem; }
+.modal-close { float: right; background: none; border: none; color: #888; font-size: 1.2rem; cursor: pointer; padding: 0.25rem; line-height: 1; }
+.modal-close:hover { color: #fff; }
+.modal-header { margin-bottom:1.25rem; }
+.modal-header h2 { margin-bottom:0.4rem; }
+.modal-desc { color:#888;font-size:0.82rem;margin:0; }
+.modal-body { }
+.modal-footer { margin-top:1.25rem;padding-top:1rem;border-top:1px solid #2a2a2a; }
+.select-wrap { position:relative; }
+.select-wrap select { appearance:auto; }
+.creds-preview { display:flex;gap:0.75rem;margin-top:1rem; }
+.creds-box { flex:1;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:8px;padding:0.65rem 0.85rem; }
+.creds-label { display:block;font-size:0.6rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem; }
+.creds-value { font-size:0.85rem;color:#ccc;font-weight:500;font-family:Consolas,monospace;word-break:break-all; }
+.creds-value--pw { color:#ff9800; }
+.btn--primary { background:#8B0000;border-color:#8B0000;color:#fff;font-weight:700;padding:0.65rem 1.25rem;font-size:0.85rem; } .btn--primary:hover { background:#a00000;border-color:#a00000; }
+.estado-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+.estado-badge--ok { background: rgba(46,125,50,0.2); color: #4caf50; }
+.estado-badge--warn { background: rgba(255,152,0,0.2); color: #ff9800; }
+.estado-badge--err { background: rgba(204,0,0,0.2); color: #ef5350; } .estado-badge--manual { background:rgba(255,193,7,0.15);color:#ffc107; } .estado-badge--complete { background:rgba(46,125,50,0.2);color:#4caf50; } .estado-badge--active { background:rgba(33,150,243,0.15);color:#42a5f5; }
+.block-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #888; cursor: pointer; }
+.block-toggle input[type="checkbox"] { accent-color: #8B0000; }
+.detail-map { width: 100%; height: 220px; border-radius: 8px; overflow: hidden; border: 1px solid #333; margin-top: 0.5rem; }
+.detail-map .leaflet-container { border-radius: 8px; }
+.detail-photo { max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 0.5rem; object-fit: contain; background: #000; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #555; font-weight: 300; font-size: 0.9rem; }
+.date-separator { padding: 1rem 0.5rem 0.5rem; color: #666; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid #222; margin-bottom: 0; }
+.horario-item { background: #111; border-radius: 6px; padding: 0.75rem; margin-bottom: 0.5rem; }
+.horario-item:last-child { margin-bottom: 0; }
+.dia-select { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.dia-select label { font-size: 0.75rem; font-weight: 500; color: #666; background: #1a1a1a; border: 1.5px solid #333; border-radius: 8px; padding: 0.45rem 0.75rem; cursor: pointer; transition: all 0.2s ease; user-select: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+.dia-select label:hover { border-color: #8B0000; color: #ccc; background: #222; }
+.dia-select label input[type="checkbox"] { display: none; }
+.dia-select label.dia-active { background: #8B0000; border-color: #8B0000; color: #fff; font-weight: 700; box-shadow: 0 2px 8px rgba(139, 0, 0, 0.35); }
+.dia-select label.dia-active:hover { background: #a52a2a; border-color: #a52a2a; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.input { font-family: 'Roboto',sans-serif; font-weight: 400; font-size: 0.9rem; color: #fff; background: #0d0d0d; border: 1px solid #333; border-radius: 6px; padding: 0.6rem 0.8rem; outline: none; transition: border-color 0.2s; width: 100%; box-sizing: border-box; }
+.input:focus { border-color: #8B0000; }
+select.input { appearance: auto; }
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-wrap input { padding-left: 2.2rem !important; }
+.search-wrap .search-icon { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: #555; font-size: 0.9rem; pointer-events: none; }
+.active-card { background: rgba(46,125,50,0.1); border: 1px solid #2e7d32; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.active-card .guardia-nombre { color: #4caf50; font-weight: 700; font-size: 0.95rem; }
+.active-card .servicio-nombre { color: #fff; font-weight: 500; }
+.active-card .timestamp { color: #888; font-size: 0.75rem; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.detail-grid .field { background: #111; border-radius: 6px; padding: 0.6rem 0.8rem; }
+.detail-grid .field.full { grid-column: 1 / -1; }
+.detail-grid .field label { font-size: 0.65rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.15rem; }
+.detail-grid .field .value { color: #fff; font-size: 0.9rem; }
+.table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.map-search-wrap { position: relative; }
+.map-suggestions { display: none; position: absolute; z-index: 2000; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; max-height: 220px; overflow-y: auto; width: 100%; top: 100%; left: 0; margin-top: 2px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+.map-suggestion-item { padding: 0.6rem 0.8rem; cursor: pointer; font-size: 0.8rem; color: #ccc; border-bottom: 1px solid #222; }
+.map-suggestion-item:last-child { border-bottom: none; }
+.map-suggestion-item:hover { background: #2a2a2a; color: #fff; }
+.map-suggestion-item--empty { color: #666; cursor: default; }
+.selection-mode .admin-table tr { cursor: default !important; }
+.selection-mode .admin-table tr:hover td { background: none; }
+.selection-mode .admin-table tr.selection-selected td { background: rgba(139,0,0,0.15); }
+.admin-table .sel-cell { width: 2rem; padding: 0.6rem 0.2rem; text-align: center; }
+.admin-table .sel-cell input[type="checkbox"] { accent-color: #8B0000; cursor: pointer; width: 16px; height: 16px; }
+.active-card-actions { margin-top: 0.5rem; display: flex; gap: 0.5rem; justify-content: flex-end; }
+
+.servicio-card { background:rgba(255,255,255,0.04); border:1px solid #333; border-radius:8px; padding:1rem; margin-bottom:0.75rem; }
+.servicio-card-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem; }
+.servicio-card-nombre { color:#fff; font-weight:700; font-size:1rem; }
+.servicio-card-actions { display:flex; gap:0.25rem; }
+.servicio-card-badge { font-size:0.7rem; color:#ff9800; margin-bottom:0.5rem; }
+.servicio-card-horario { background:rgba(255,255,255,0.03); border:1px solid #2a2a2a; border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem; }
+.servicio-card-h-time { color:#e0e0e0; font-weight:500; font-size:0.85rem; }
+.servicio-card-h-dias { color:#888; font-size:0.78rem; margin-top:0.15rem; }
+.servicio-card-h-guardia { color:#4caf50; font-size:0.8rem; margin-top:0.2rem; word-break:break-word; }
+
+.usuario-card { background:rgba(255,255,255,0.04); border:1px solid #333; border-radius:6px; padding:0.6rem 0.75rem; margin-bottom:0.5rem; }
+.usuario-card-main { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+.usuario-card-info { flex:1; min-width:120px; }
+.usuario-card-nombre { color:#fff; font-weight:600; font-size:0.88rem; }
+.usuario-card-dni { color:#777; font-size:0.72rem; margin-top:0.05rem; }
+.usuario-card-rol { background:rgba(139,0,0,0.15); color:#8B0000; font-size:0.7rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:4px; text-transform:uppercase; letter-spacing:0.04em; }
+.usuario-card-actions { display:flex; gap:0.2rem; }
+.usuario-card-servicios { display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid #2a2a2a; }
+.usuario-card-servicio { background:rgba(46,125,50,0.15); color:#4caf50; padding:0.12rem 0.4rem; border-radius:3px; font-size:0.68rem; font-weight:500; }
+
+.reg-toolbar { display:flex; gap:0.5rem; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:nowrap; }
+.reg-toolbar-left { display:flex; gap:0.5rem; align-items:center; flex-shrink:1; min-width:0; }
+.reg-toolbar-left .input { min-width:0; }
+.reg-toolbar-right { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+.registro-card { background:rgba(255,255,255,0.04); border:1px solid #333; border-radius:6px; padding:0.5rem 0.75rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.5rem; }
+.registro-card--clickable { cursor:pointer; }
+.registro-card--clickable:hover { border-color:#555; }
+.registro-card-check { width:16px;height:16px;cursor:pointer;flex-shrink:0; }
+.registro-card-body { flex:1; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+.registro-card-info { flex:1; min-width:100px; }
+.registro-card-nombre { color:#fff; font-weight:500; font-size:0.85rem; }
+.registro-card-servicio { color:#888; font-size:0.72rem; margin-top:0.05rem; }
+.registro-card-right { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+.registro-card-hora { color:#aaa; font-size:0.78rem; white-space:nowrap; }
+@media (max-width: 768px) { .admin-tab { padding: 0.7rem 1rem; font-size: 0.78rem; } .admin-table { font-size: 0.78rem; } .modal { padding: 1.25rem; } }
+
+/* ---- Calendario ---- */
+.cal-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem; }
+.cal-mes { font-size:1rem;font-weight:700;color:#fff; }
+.cal-mes-nav { display:flex;align-items:center;gap:0.75rem; }
+.cal-mes-nav button { background:none;border:1px solid #444;color:#ccc;border-radius:4px;cursor:pointer;padding:0.3rem 0.6rem;font-size:0.9rem;transition:all .2s; }
+.cal-mes-nav button:hover { border-color:#8B0000;color:#fff; }
+.cal-name { text-align:center;font-size:1.05rem;font-weight:700;color:#8B0000;margin-bottom:0.75rem;padding:0.4rem;border-bottom:2px solid #333; }
+.cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:0.75rem; }
+.cal-dow { text-align:center;font-size:0.7rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.1em;padding:0.3rem 0;background:#111;border-radius:4px; }
+.cal-day { background:#111;border-radius:4px;padding:0.3rem;min-height:60px;display:flex;flex-direction:column;gap:2px; }
+.cal-day--other { opacity:0.25;pointer-events:none; }
+.cal-day-num { font-size:0.7rem;font-weight:700;color:#666;margin-bottom:2px; }
+.cal-day--has .cal-day-num { color:#8B0000; }
+.cal-block { font-size:0.6rem;line-height:1.2;background:rgba(139,0,0,0.12);border-radius:3px;padding:1px 3px;color:#ccc;cursor:pointer; } .cal-block:hover { background:rgba(139,0,0,0.25); }
+.cal-block strong { color:#fff;display:block;font-size:0.62rem; }
+.cal-block .cal-hora { color:#999; }
+.cal-day--today { background:rgba(139,0,0,0.25) !important; border:1.5px solid #8B0000; }
+.cal-valores { display:flex;gap:1rem;margin-bottom:0.75rem;flex-wrap:wrap; }
+.cal-valores .form-group { margin-bottom:0; }
+.cal-valores label { font-size:0.7rem;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:0.2rem; }
+.cal-valores input { width:120px; -moz-appearance:textfield; } .cal-valores input::-webkit-inner-spin-button, .cal-valores input::-webkit-outer-spin-button { -webkit-appearance:none;margin:0; } .cal-filtro { margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap; } .cal-sug { display:none; position:absolute;top:100%;left:0;right:0;background:#2a2a2a;border:1px solid #444;border-radius:4px;max-height:200px;overflow-y:auto;z-index:100; } .cal-sug-item { padding:0.5rem 0.75rem;cursor:pointer;color:#ccc;font-size:0.85rem; } .cal-sug-item:hover { background:rgba(139,0,0,0.3);color:#fff; }
+
+/* ---- Tablas del calendario ---- */
+.cal-tables { display:flex;flex-direction:column;gap:1.5rem;margin-top:1.25rem; }
+.cal-table-wrap { width:100%;border-radius:10px;background:#141414;border:1px solid #222;overflow:hidden; }
+.cal-table-title { font-size:0.8rem;font-weight:700;color:#bbb;margin:0;padding:1rem 1.25rem 0.6rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap; }
+.cal-h3-sub { font-weight:400;color:#555;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.06em; }
+
+.cal-tabla { width:100%;border-collapse:collapse;font-size:0.8rem; }
+.cal-tabla thead th { padding:0.6rem 1.25rem;color:#666;font-weight:600;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;border-bottom:1px solid #222;background:#0f0f0f;white-space:nowrap; }
+.cal-tabla td { padding:0.65rem 1.25rem;border-bottom:1px solid #1c1c1c;color:#ddd; }
+.cal-tabla tbody tr:last-child td { border-bottom:none; }
+
+/* cobrar */
+.cal-th-sem { width:32%; }
+.cal-th-hs, .cal-th-monto { text-align:right;width:22%; }
+
+.cal-row { transition:background .15s; }
+.cal-row:hover { background:rgba(139,0,0,0.06); }
+.cal-week--today { background:rgba(139,0,0,0.08); }
+.cal-week--today:hover { background:rgba(139,0,0,0.14); }
+
+.cal-semana { white-space:nowrap;vertical-align:middle;font-size:0.8rem;color:#999; }
+.cal-week-num { font-weight:700;color:#e0e0e0;font-size:0.9rem;margin-left:0.2rem; }
+.cal-week--today .cal-week-num { color:#c62828; }
+
+.cal-hhmm { font-family:'Consolas','Courier New',monospace;color:#fff;font-weight:600;text-align:right;white-space:nowrap;font-size:0.9rem; }
+.cal-monto { font-weight:700;color:#4caf50;text-align:right;white-space:nowrap;font-size:0.9rem; }
+
+.cal-total-row { background:rgba(139,0,0,0.05); }
+.cal-total-row td { border-top:2px solid #8B0000;border-bottom:none;padding-top:0.8rem;padding-bottom:0.8rem;font-weight:700;color:#fff; }
+.cal-total-row .cal-week-num { display:none; }
+.cal-total-row .cal-semana { color:#fff;font-size:0.85rem;letter-spacing:0.02em; }
+.cal-total-row .cal-hhmm { color:#fff;font-size:0.95rem; }
+.cal-total-row .cal-monto { color:#ef5350;font-size:1rem; }
+
+/* pagar */
+.cal-scroll-x { overflow-x:auto;max-width:100%;padding:0 0.25rem 0.25rem; }
+.cal-tabla--pagar td { min-width:90px;vertical-align:middle;text-align:center;padding:0.5rem 0.35rem; }
+.cal-tabla--pagar .cal-row td:first-child, .cal-tabla--pagar .cal-total-row td:first-child { text-align:left;padding-left:1.25rem;min-width:70px; }
+
+.cal-g-name { font-weight:700;color:#eee;font-size:0.75rem;white-space:nowrap;margin-bottom:1px; }
+.cal-g-sub { font-weight:400;color:#555;font-size:0.55rem;text-transform:uppercase;letter-spacing:0.06em; }
+
+.cal-g-hs { font-family:'Consolas','Courier New',monospace;color:#ff9800;font-weight:600;font-size:0.85rem;white-space:nowrap; }
+.cal-g-$$ { color:#4caf50;font-weight:600;font-size:0.7rem;margin-top:2px;white-space:nowrap; }
+.cal-g-empty { color:#333;font-size:0.8rem;text-align:center; }
+
+.cal-tabla--pagar .cal-total-row .cal-g-hs { color:#fff; }
+.cal-tabla--pagar .cal-total-row .cal-g-$$ { color:#ef5350; }
+
+@media (max-width:600px) {
+  .cal-grid { font-size:0.7rem; }
+  .cal-day { min-height:40px;padding:0.2rem; }
+  .cal-block { font-size:0.55rem; }
+  .cal-table-wrap { border-radius:0;border-left:none;border-right:none; }
+  .cal-tabla thead th, .cal-tabla td { padding-left:0.75rem;padding-right:0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="header admin-header">
+  <div class="header-logo">
+    <img src="/logo.png" alt="West Security Company" class="header-logo-img"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="header-logo-fallback">WS</div>
+  </div>
+  <div class="header-text">
+    <span class="header-title">Panel Administrativo</span>
+    <span class="header-subtitle">West Security Company</span>
+  </div>
+  <button class="btn btn--sm btn--logout" id="btnLogout">Salir</button>
+</header>
+
+<div class="admin-tabs">
+  <button class="admin-tab admin-tab--active" data-tab="usuarios">Usuarios</button>
+  <button class="admin-tab" data-tab="servicios">Servicios</button>
+  <button class="admin-tab" data-tab="registros">Registros</button>
+  <button class="admin-tab" data-tab="calendario">Calendario</button>
+</div>
+
+<main class="main">
+
+  <!-- USUARIOS -->
+  <div class="admin-section admin-section--visible" id="section-usuarios">
+    <div class="card" style="gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="card-label">Gesti&oacute;n de Usuarios</span>
+        <button class="btn btn--sm" id="btnAddUser">+ Crear Usuario</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchUsuarios" class="input" placeholder="Buscar por nombre, DNI o usuario…">
+      </div>
+      <div id="usuariosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- REGISTROS -->
+  <div class="admin-section" id="section-registros">
+    <div class="card" style="gap:0;">
+      <span class="card-label" style="margin-bottom:1rem;">Servicios Activos</span>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchActivos" class="input" placeholder="Buscar por nombre o servicio…">
+      </div>
+      <div id="activosTable"><div class="empty-state">Cargando…</div></div>
+
+      <hr style="border:none;border-top:1px solid #333;margin:1.5rem 0;">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="card-label">Historial de Servicios</span>
+      </div>
+      <div class="reg-toolbar">
+        <div class="reg-toolbar-left">
+          <div style="position:relative;"><input type="text" id="filtroRegServicio" class="input" placeholder="Servicio…" style="width:120px;" autocomplete="off"><div id="sugRegServicio" class="cal-sug"></div></div>
+          <div style="position:relative;"><input type="text" id="filtroRegGuardia" class="input" placeholder="Guardia…" style="width:120px;" autocomplete="off"><div id="sugRegGuardia" class="cal-sug"></div></div>
+          <button class="btn btn--sm btn--outline" id="btnLimpiarFiltrosReg">Borrar</button>
+        </div>
+        <div class="reg-toolbar-right">
+          <button class="btn btn--sm btn--outline" id="btnSeleccionarRegistros">Eliminar registros</button>
+          <button class="btn btn--sm btn--outline" id="btnCancelarSeleccion" style="display:none;">Cancelar</button>
+          <button class="btn btn--sm" id="btnEliminarSeleccionados" style="display:none;">Eliminar</button>
+        </div>
+      </div>
+      <div id="registrosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- SERVICIOS -->
+  <div class="admin-section" id="section-servicios">
+    <div class="card" style="gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <span class="card-label">Gesti&oacute;n de Servicios</span>
+        <button class="btn btn--sm" id="btnAddServicio">+ Agregar</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#x1F50D;</span>
+        <input type="text" id="searchServicios" class="input" placeholder="Buscar por nombre o guardia…">
+      </div>
+      <div id="serviciosTable"><div class="empty-state">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- CALENDARIO -->
+  <div class="admin-section" id="section-calendario">
+    <div class="card" style="gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+        <span class="card-label">Calendario de Servicios</span>
+        <div style="position:relative;"><input id="calServicioBuscar" class="input" placeholder="Buscar servicio…" style="width:220px;" autocomplete="off"><div id="calServicioSug" class="cal-sug"></div></div>
+        <select id="calServicio" class="input" style="display:none;"></select>
+      </div>
+      <div id="calendarioContainer"><div class="empty-state">Seleccioná un servicio para ver el calendario.</div></div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  West Security Company &copy; 2026 — Todos los derechos reservados
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/admin-v5.js?v=3"></script>
+</body>
+</html>

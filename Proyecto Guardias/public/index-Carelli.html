@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>West Security Company — Control de Guardias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <img src="/logo.png" alt="West Security Company" class="header-logo-img"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="header-logo-fallback">WS</div>
+  </div>
+  <div class="header-text">
+    <span class="header-title">West Security Company</span>
+    <span class="header-subtitle">Control de Ingreso y Egreso de Guardias</span>
+  </div>
+  <label class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro">
+    <input type="checkbox">
+    <span class="theme-slider"></span>
+    <span class="theme-text" id="themeText">Oscuro</span>
+  </label>
+  <button class="btn btn--sm btn--logout" id="btnLogout" title="Cerrar sesión">Salir</button>
+</header>
+
+<main class="main">
+
+  <div class="card">
+    <span class="card-label">Datos del Guardia</span>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" readonly disabled>
+      </div>
+      <div class="form-group">
+        <label for="dni">DNI</label>
+        <input type="text" id="dni" readonly disabled>
+      </div>
+    </div>
+    <div class="tipo-info" id="tipoInfo">
+      <span class="tipo-info-icon" id="tipoInfoIcon">●</span>
+      <div>
+        <div class="tipo-info-text" id="tipoInfoText">Cargando…</div>
+        <div class="tipo-info-detail" id="tipoInfoDetail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="registroCard">
+    <span class="card-label">Registro</span>
+    <div class="form-group hidden" id="servicioSection">
+      <label for="servicio">Seleccioná el Servicio</label>
+      <select id="servicio">
+        <option value="">— Seleccionar —</option>
+      </select>
+    </div>
+    <div class="form-group hidden" id="horarioSection">
+      <label>Seleccioná tu turno</label>
+      <div id="horarioOptions"></div>
+    </div>
+  </div>
+
+  <div class="card" id="locationSection">
+    <span class="card-label">Verificación de Ubicación</span>
+    <p class="coords-info" id="coordsInfo">Presioná el botón para obtener tu ubicación actual.</p>
+    <button class="btn" id="btnLocation" type="button">
+      Obtener Ubicación Actual
+    </button>
+    <div class="map-container">
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <div class="card" id="cameraSection">
+    <span class="card-label">Foto de Prueba</span>
+    <div class="camera-section">
+      <div class="camera-preview" id="cameraPreview">
+        <span class="placeholder" id="cameraPlaceholder">
+          Hacé clic en "Abrir Cámara" para tomar tu foto de prueba.
+        </span>
+        <video id="video" autoplay playsinline style="display:none;"></video>
+        <img id="photoPreview" style="display:none;" alt="Foto capturada">
+      </div>
+      <div class="camera-actions">
+        <button class="btn btn--sm" id="btnCamera" type="button">Abrir Cámara</button>
+        <button class="btn btn--sm btn--outline" id="btnCapture" type="button" style="display:none;">Tomar Foto</button>
+        <button class="btn btn--sm btn--outline" id="btnRetake" type="button" style="display:none;">Volver a Tomar</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn--full" id="btnSubmit" type="button">Registrar Ingreso / Egreso</button>
+
+</main>
+
+<footer class="footer">
+  West Security Company &copy; 2026 — Todos los derechos reservados
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" id="confirmContent"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
